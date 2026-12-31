@@ -1,0 +1,11 @@
+{
+  "projeto": "demanda-no-calor-dados",
+  "layout": "dashboard-claro",
+  "paleta": [
+    "#fdf3e3",
+    "#c1440e",
+    "#1d6f8f"
+  ],
+  "tipografia": "Georgia, serif",
+  "tipo_modelo": "referencia do tipo"
+}

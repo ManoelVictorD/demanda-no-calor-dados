@@ -1,0 +1,9 @@
+{
+  "name": "Demanda no calor, em dados",
+  "short_name": "Demanda no calor, em dados",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdf3e3",
+  "theme_color": "#c1440e",
+  "lang": "pt-BR"
+}

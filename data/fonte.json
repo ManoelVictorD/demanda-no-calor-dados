@@ -1,0 +1,9 @@
+{
+  "projeto": "demanda-no-calor-dados",
+  "tipo": "Análise de Dados",
+  "dor": "Demanda elétrica bateu três recordes em 21 dias até 112.186 MW em 14/12/2026 e o ONS projeta janeiro de 2027 8,1% acima de janeiro de 2026, sem análise aberta ligando pico, média diária e calor (nota do painel).",
+  "atualizado_em": "2026-12-31",
+  "valido_ate": "2027-01-30",
+  "recorte": "Fatos da nota do painel e da analise de mercado de 27/12/2026. O que a fonte nao publica e null ou nao publicado, nunca zero inventado.",
+  "linha_panel": 3984
+}

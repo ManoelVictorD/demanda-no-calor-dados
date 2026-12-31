@@ -1,0 +1,4 @@
+# Demanda no calor, em dados
+
+Dashboard completo de demanda elétrica e calor: recordes, série temporal, dispersão temperatura e demanda, ranking por região, projeção de janeiro e tabela exportável.
+Fonte e recorte em data/fonte.json. Licença MIT.
