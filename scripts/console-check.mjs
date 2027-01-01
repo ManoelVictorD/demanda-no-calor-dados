@@ -21,6 +21,7 @@ try {
   pagina.on("console", (m) => mensagens.push(`${m.type()}: ${m.text()}`));
   pagina.on("pageerror", (e) => mensagens.push(`pageerror: ${e.message}`));
   pagina.on("requestfailed", (r) => mensagens.push(`requestfailed: ${r.url()}`));
+  pagina.on("response", (r) => { if (r.status() >= 400) mensagens.push(`http ${r.status()}: ${r.url()}`); });
   await pagina.goto(base, { waitUntil: "networkidle" });
   await pagina.getByRole("button", { name: "Ranking e distribuição" }).click();
   await pagina.getByRole("button", { name: "Tabela e metodologia" }).click();
