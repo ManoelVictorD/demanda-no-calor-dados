@@ -11,7 +11,10 @@ const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 test("loading skeleton sem salto, com aria-busy", () => {
   assert.match(dashboard, /skeleton/);
   assert.match(dashboard, /aria-busy/);
-  assert.match(index, /Carregando dashboard/);
+  assert.match(dashboard, /Carregando dashboard/);
+  // HTML inicial pre-renderizado na altura final (CLS zero); JS monta direto.
+  assert.match(index, /data-prerender/);
+  assert.match(index, /Visão geral com narrativa/);
 });
 test("empty vazio com proxima acao nomeada", () => {
   assert.match(dashboard, /Estado vazio: ajuste os filtros/);

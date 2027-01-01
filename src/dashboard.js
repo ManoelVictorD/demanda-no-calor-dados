@@ -52,7 +52,7 @@ function render(){ const rows=linhas(); app.replaceChildren();
  const seção=el("section",undefined,"card");
  if(estado.detalhe) seção.append(el("p","Detalhe aberto: "+estado.detalhe+" (drill-down aplicado aos filtros)"));
  if(estado.aba==="geral"){ seção.append(el("h2","Visão geral com narrativa"));
-  const grade=el("div"); grade.style.display="grid"; grade.style.gridTemplateColumns="repeat(auto-fit,minmax(210px,1fr))"; grade.style.gap="1rem";
+  const grade=el("div",undefined,"kpi-grade");
   for(const k of kpis(rows)){ const card=el("article",undefined,"card"); card.append(el("h3",k.rótulo),el("p",k.valor),el("p",k.variação),el("p",k.contexto)); grade.append(card); }
   seção.append(grade,el("p","Leitura: os indicadores comparam a segunda metade do recorte filtrado com a primeira. Troque um filtro e todos os numeros, gráficos e a tabela mudam juntos."));
   seção.append(graficoCanvas(rows,"linha",METRICAS[0])); }
@@ -64,5 +64,9 @@ function render(){ const rows=linhas(); app.replaceChildren();
  if(estado.aba==="tabela"){ seção.append(tabela(rows));
   seção.append(el("h3","Qualidade, frescor e metodologia"),el("p","Fonte, recorte, validade e natureza dos dados em data/fonte.json. Série ilustrativa ancorada nos agregados publicados, rotulada como tal: serve para cruzar, filtrar e decidir o que pedir da fonte oficial, nunca como estatistica oficial nova. Frescor com gate que reprova ao vencer.")); }
  app.append(seção); }
-const carregando=el("section",undefined,"card skeleton"); carregando.setAttribute("aria-busy","true"); carregando.setAttribute("role","status"); carregando.append(el("h2","Carregando dashboard"),el("p","Montando filtros, indicadores e gráficos do recorte de dezembro de 2026.")); app.replaceChildren(carregando);
-requestAnimationFrame(()=>{ try{ render(); }catch(e){ const erro=el("section",undefined,"card"); erro.setAttribute("role","alert"); const tentar=el("button","Tentar de novo","sec"); tentar.addEventListener("click",()=>location.reload()); erro.append(el("h2","Erro ao montar o dashboard"),el("p","Nenhum dado foi alterado. Tente de novo; se persistir, confira a fonte em data/fonte.json."),tentar); app.replaceChildren(erro); } });
+function montar(){ try{ render(); }catch(e){ const erro=el("section",undefined,"card"); erro.setAttribute("role","alert"); const tentar=el("button","Tentar de novo","sec"); tentar.addEventListener("click",()=>location.reload()); erro.append(el("h2","Erro ao montar o dashboard"),el("p","Nenhum dado foi alterado. Tente de novo; se persistir, confira a fonte em data/fonte.json."),tentar); app.replaceChildren(erro); } }
+// O index.html ja traz o dashboard pre-renderizado (mesma altura final):
+// montar direto, sem skeleton, para nao gerar salto de layout (CLS).
+// Sem pre-render, mostra o skeleton com aria-busy e monta no proximo frame.
+if(app.querySelector("[data-prerender]")) montar();
+else{ const carregando=el("section",undefined,"card skeleton"); carregando.setAttribute("aria-busy","true"); carregando.setAttribute("role","status"); carregando.append(el("h2","Carregando dashboard"),el("p","Montando filtros, indicadores e gráficos do recorte de dezembro de 2026.")); app.replaceChildren(carregando); requestAnimationFrame(montar); }

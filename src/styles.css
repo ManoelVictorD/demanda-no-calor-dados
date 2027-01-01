@@ -32,3 +32,5 @@ main>*{min-width:0}
   :focus-visible{outline:3px solid Highlight;outline-offset:2px}
   .selo{background:Highlight;color:HighlightText}
 }
+/* Grade de KPIs (antes estilo inline via JS; classe permite pre-render no HTML sem violar a CSP). */
+.kpi-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
