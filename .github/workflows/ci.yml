@@ -14,7 +14,12 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 24.24.0}
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
       - run: npm test
+      - run: npm run test:coverage
+      - run: npm run typecheck
+      - run: node scripts/contrato-dados.mjs
       - run: npm run lint
       - run: npm run check:frescor
       - run: npm run fuzz
@@ -22,3 +27,61 @@ jobs:
       - run: npm run links
       - run: npm run design-lint
       - run: python3 -m compileall -q scripts src 2>/dev/null || true
+
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Gerar SBOM CycloneDX
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: sbom-cyclonedx, path: sbom.cdx.json, retention-days: 90}
+  socket:
+    name: Socket.dev (analise comportamental)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - name: Socket Firewall (free)
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall-free
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Instalar dependencias sob o firewall
+        run: sfw npm ci --ignore-scripts
+  qa-visual:
+    name: QA visual (axe + console + baseline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Console silencioso (console-check)
+        env: {CHROMIUM_EXECUTABLE: /usr/bin/google-chrome}
+        run: node scripts/console-check.mjs
+      - name: QA visual 3 viewports
+        env: {CHROMIUM_EXECUTABLE: /usr/bin/google-chrome}
+        run: node scripts/qa-visual.mjs
+      - name: Publicar diff visual em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diff-visual
+          path: |
+            tests/visual-baselines/diff-*.png
+            tests/visual-baselines/atual-*.png
+          if-no-files-found: ignore

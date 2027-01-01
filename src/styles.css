@@ -14,5 +14,21 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:.5rem;border-bottom:1px solid rgba(127,127,127,.35)}
 .barras{display:flex;align-items:end;gap:.5rem;height:140px;margin-top:1rem} .barra{flex:1;background:var(--accent2);min-height:4px;border-radius:6px 6px 0 0;position:relative} .barra span{position:absolute;top:-1.5rem;left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:700}
 footer{padding:1.2rem;text-align:center;opacity:.85} .oculto{display:none}
-@média (max-width:640px){main{padding:.8rem} .hero h1{font-size:2rem}}
-@média (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Responsivo de verdade: canvas e tabela nunca estouram a largura. */
+canvas{max-width:100%;height:auto;display:block}
+main>*{min-width:0}
+.card{min-width:0;overflow-wrap:break-word}
+.tabela-rolagem{overflow-x:auto}
+.skeleton{min-height:12rem}
+@media (max-width:640px){main{padding:.8rem} .hero h1{font-size:2rem} .card{padding:.9rem} button{width:100%;margin-right:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){
+  body{background:Canvas;color:CanvasText}
+  .card,header.hero{border:2px solid CanvasText;box-shadow:none}
+  button{background:ButtonFace;color:ButtonText;border:2px solid ButtonText;forced-color-adjust:none}
+  button.sec{background:Canvas;color:CanvasText}
+  a{color:LinkText}
+  :focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .selo{background:Highlight;color:HighlightText}
+}

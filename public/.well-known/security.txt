@@ -1,0 +1,4 @@
+Contact: https://github.com/ManoelVictorD/demanda-no-calor-dados/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: pt-BR
+Canonical: https://manoelvictord.github.io/demanda-no-calor-dados/.well-known/security.txt

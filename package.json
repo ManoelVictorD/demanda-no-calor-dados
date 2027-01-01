@@ -9,7 +9,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/core.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/antecipatorios.test.mjs tests/ui-estados.test.mjs",
     "lint": "node scripts/lint.mjs",
     "check:frescor": "node scripts/check-frescor.mjs",
     "fuzz": "node scripts/fuzz.mjs",
@@ -17,6 +17,17 @@
     "links": "node scripts/verificar-links.mjs",
     "design-lint": "node scripts/design-lint.mjs",
     "build": "node scripts/build.mjs",
-    "mutation": "node scripts/mutation-check.mjs"
+    "mutation": "node scripts/mutation-check.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 --test tests/core.test.mjs tests/antecipatorios.test.mjs tests/ui-estados.test.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "contrato-dados": "node scripts/contrato-dados.mjs",
+    "qa:visual": "node scripts/qa-visual.mjs",
+    "console-check": "node scripts/console-check.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0"
   }
 }

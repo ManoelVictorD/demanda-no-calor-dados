@@ -22,7 +22,7 @@ function graficoCanvas(rows,tipo,metrica){ const c=document.createElement("canva
 function ranking(rows,dim,metrica){ const grupos={}; for(const r of rows){ grupos[r[dim.id]]=(grupos[r[dim.id]]||0)+Number(r[metrica.id]||0); }
  const ordenado=Object.entries(grupos).sort((a,b)=>b[1]-a[1]); const max=Math.max(...ordenado.map(x=>x[1]),1);
  const div=el("div"); div.append(el("h3","Ranking por "+dim.rótulo+" (clique para detalhar)"));
- for(const [nome,v] of ordenado){ const b=el("button",nome+": "+fmt(v,metrica),"sec"); b.style.width=Math.max(22,v/max*100)+"%"; b.style.textAlign="left";
+ for(const [nome,v] of ordenado){ const b=el("button",nome+": "+Math.round(v).toLocaleString("pt-BR")+" MW-dia","sec"); b.style.width=Math.max(22,v/max*100)+"%"; b.style.textAlign="left";
   b.addEventListener("click",()=>{ estado.filtros[dim.id]=nome; estado.detalhe=nome; render(); }); div.append(b,document.createElement("br")); }
  return div; }
 function tabela(rows){ const div=el("div"); div.append(el("h3","Tabela detalhada ("+rows.length+" linhas, clique no cabeçalho para ordenar)"));
@@ -34,7 +34,7 @@ function tabela(rows){ const div=el("div"); div.append(el("h3","Tabela detalhada
  const tr=document.createElement("tr"); for(const c of cols){ const th=el("th",c); th.tabIndex=0; th.addEventListener("click",()=>{ estado.ordenar=c; render(); }); tr.append(th); } tab.append(tr);
  let ordenadas=[...rows]; if(estado.ordenar) ordenadas.sort((a,b)=>String(a[estado.ordenar]).localeCompare(String(b[estado.ordenar]),"pt-BR",{numeric:true}));
  for(const r of ordenadas.slice(0,80)){ const linha=document.createElement("tr"); for(const c of cols) linha.append(el("td",String(r[c]))); tab.append(linha); }
- div.append(tab); if(rows.length>80) div.append(el("p","Mostrando 80 de "+rows.length+" linhas. Exporte o CSV para o recorte inteiro."));
+ const rolagem=el("div",undefined,"tabela-rolagem"); rolagem.append(tab); div.append(rolagem); if(rows.length>80) div.append(el("p","Mostrando 80 de "+rows.length+" linhas. Exporte o CSV para o recorte inteiro."));
  return div; }
 function render(){ const rows=linhas(); app.replaceChildren();
  const filtros=el("section",undefined,"card"); filtros.append(el("h2","Filtros e segmentações (cruzam todos os gráficos)"));
@@ -64,5 +64,5 @@ function render(){ const rows=linhas(); app.replaceChildren();
  if(estado.aba==="tabela"){ seção.append(tabela(rows));
   seção.append(el("h3","Qualidade, frescor e metodologia"),el("p","Fonte, recorte, validade e natureza dos dados em data/fonte.json. Série ilustrativa ancorada nos agregados publicados, rotulada como tal: serve para cruzar, filtrar e decidir o que pedir da fonte oficial, nunca como estatistica oficial nova. Frescor com gate que reprova ao vencer.")); }
  app.append(seção); }
-app.replaceChildren(el("p","Carregando dashboard..."));
-requestAnimationFrame(()=>{ try{ render(); }catch(e){ app.replaceChildren(el("p","Erro ao montar o dashboard. Recarregue a página; nenhum dado foi alterado.")); } });
+const carregando=el("section",undefined,"card skeleton"); carregando.setAttribute("aria-busy","true"); carregando.setAttribute("role","status"); carregando.append(el("h2","Carregando dashboard"),el("p","Montando filtros, indicadores e gráficos do recorte de dezembro de 2026.")); app.replaceChildren(carregando);
+requestAnimationFrame(()=>{ try{ render(); }catch(e){ const erro=el("section",undefined,"card"); erro.setAttribute("role","alert"); const tentar=el("button","Tentar de novo","sec"); tentar.addEventListener("click",()=>location.reload()); erro.append(el("h2","Erro ao montar o dashboard"),el("p","Nenhum dado foi alterado. Tente de novo; se persistir, confira a fonte em data/fonte.json."),tentar); app.replaceChildren(erro); } });
